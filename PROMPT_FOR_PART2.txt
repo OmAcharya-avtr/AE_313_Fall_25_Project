@@ -1,0 +1,72 @@
+I'm working on an AE 313 aerospace engineering project for Earth-Mars transfer design. I've completed Part I (Orbit Determination) and need to proceed with Part II (Earth-Mars Transfer Design).
+
+PART I COMPLETED RESULTS:
+------------------------
+Epoch: 2029-03-01 00:00:00 UTC
+
+ECI State Vector:
+- Position (km): r = [-5918.389, -2323.808, 2964.970]
+- Velocity (km/s): v = [4.121, -10.190, 0.259]
+- Position magnitude: 7015.587 km
+- Velocity magnitude: 10.994 km/s
+- Altitude: 637.45 km
+
+Classical Orbital Elements:
+- Semi-major axis (a): -55,029.822 km (hyperbolic)
+- Eccentricity (e): 1.127487
+- Inclination (i): 25.041°
+- RAAN (Ω): 114.914°
+- Argument of periapsis (ω): 86.767°
+- True anomaly (ν): 0.082°
+
+Energy Analysis:
+- Specific energy: ε = 3.622 km²/s² (positive = hyperbolic)
+- Escape velocity: 10.660 km/s
+- Excess velocity: v_∞ = 2.691 km/s
+
+Orbit Type: Hyperbolic Escape Trajectory
+
+PART II REQUIREMENTS:
+---------------------
+I need to design and analyze the Earth-Mars transfer trajectory. According to the project requirements, Part II should include:
+
+(a) Generate a pork-chop plot for Earth-Mars transfers near the year 2029
+    - Identify feasible launch date
+    - Record required C3 (characteristic energy) and v∞ (hyperbolic excess velocity)
+
+(b) Compute injection ΔV from the parking orbit
+    - Use the chosen v∞
+    - Formulas provided:
+      vp = sqrt(μ * (2/r - 1/ap))
+      vreq = sqrt(v∞² + 2μ/r)
+      ΔV = vreq - vp
+    - Include plane-change effects if necessary
+
+(c) Determine burn location and time within the orbit
+    - Compute orbital period and phasing
+    - Align burn timing with selected launch epoch
+
+(d) Patch post-burn state vector to heliocentric frame
+    - Verify transfer arrival conditions
+
+(e) Create trajectory plot
+    - Show parking orbit, burn vector, and heliocentric transfer ellipse
+
+PROJECT CONTEXT:
+---------------
+- This is a spacecraft detected in Earth orbit that needs to be sent to Mars
+- The orbit from Part I is hyperbolic (e = 1.127), which is unusual but may be the actual state
+- We need to design the transfer for year 2029
+- The parking orbit state vector is ready to use as initial condition
+
+Please help me:
+1. Set up the code structure for Part II
+2. Generate the pork-chop plot for Earth-Mars transfers in 2029
+3. Implement the injection ΔV calculations
+4. Handle the burn timing and phasing
+5. Create the trajectory visualizations
+
+I'm working in the directory: /Users/acharya/Downloads/AE 313 project
+
+Let's start with Part II!
+

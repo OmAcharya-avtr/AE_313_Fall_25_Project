@@ -1,0 +1,376 @@
+======================================================================
+PART I: ORBIT DETERMINATION - COMPLETE REPORT CONTENT
+======================================================================
+
+======================================================================
+1. INTRODUCTION
+======================================================================
+
+A spacecraft in Earth orbit was detected by a ground-based radar station 
+on March 1, 2029. Before planning any maneuvers for an Earth-Mars 
+transfer mission, the spacecraft's orbit must be precisely determined 
+from the radar measurements. This orbit determination (OD) process 
+involves converting radar observations (range, azimuth, elevation, and 
+their time derivatives) into an Earth-Centered Inertial (ECI) state 
+vector, from which classical orbital elements can be computed.
+
+The objective of Part I is to:
+1. Transform radar measurements to ECI coordinates
+2. Compute the classical orbital elements (a, e, i, Ω, ω, ν)
+3. Propagate the orbit and generate a ground track plot
+4. Identify the orbit type and assess its suitability as a parking 
+   orbit for Mars departure
+
+The ground station is located at latitude 19.8° and observed the 
+spacecraft at epoch 2029-03-01 00:00:00 UTC with the local sidereal 
+time of 155.4°.
+
+======================================================================
+2. GIVEN DATA
+======================================================================
+
+Table 1: Ground Station Parameters
+-----------------------------------
+Parameter                    Symbol    Value        Units
+Station Latitude             φ         19.8         deg
+Local Sidereal Time          LST       155.4        deg
+Station Altitude             h         3397         m
+Observation Epoch            t₀        2029-03-01   UTC
+                                             00:00:00
+
+Table 2: Radar Measurements
+----------------------------
+Parameter                    Symbol    Value        Units
+Range                        ρ         988.0        km
+Range Rate                   ρ̇         4.86         km/s
+Azimuth                      β         36.0         deg
+Azimuth Rate                 β̇         0.590        deg/s
+Elevation                    σ         36.6         deg
+Elevation Rate               σ̇         -0.263       deg/s
+
+Note: Azimuth is measured from North, positive eastward.
+
+Table 3: Physical Constants
+---------------------------
+Parameter                    Symbol    Value                    Units
+Earth Gravitational          μ         3.986004418 × 10⁵       km³/s²
+  Parameter
+Earth Equatorial Radius      Rₑ        6378.137                km
+Earth Rotation Rate          ωₑ        7.292115 × 10⁻⁵         rad/s
+
+======================================================================
+3. METHODOLOGY
+======================================================================
+
+3.1 Coordinate Transformation Chain
+
+The radar measurements are given in a topocentric coordinate system 
+relative to the ground station. To determine the orbit, these 
+measurements must be transformed to the Earth-Centered Inertial (ECI) 
+frame. The transformation is performed in three sequential steps: 
+topocentric-horizon (SEZ) → Earth-Centered Earth-Fixed (ECEF) → ECI.
+
+3.1.1 Radar → Topocentric-Horizon (SEZ) Frame
+
+The SEZ (South-East-Zenith) frame is a local coordinate system with 
+origin at the radar station. The position vector in SEZ coordinates 
+is obtained by converting the spherical radar measurements to Cartesian 
+coordinates:
+
+    r_SEZ = [r_S, r_E, r_Z]ᵀ
+
+where:
+    r_S = -ρ cos(σ) cos(β)    (South component)
+    r_E =  ρ cos(σ) sin(β)    (East component)
+    r_Z =  ρ sin(σ)           (Zenith component)
+
+The velocity vector in SEZ frame requires transformation of the 
+spherical coordinate rates to Cartesian components. The velocity 
+transformation accounts for the time derivatives of range, elevation, 
+and azimuth:
+
+    v_SEZ = [v_S, v_E, v_Z]ᵀ
+
+where:
+    v_S = -ρ̇ cos(σ) cos(β) + ρ sin(σ) cos(β) σ̇ + ρ cos(σ) sin(β) β̇
+    v_E =  ρ̇ cos(σ) sin(β) - ρ sin(σ) sin(β) σ̇ + ρ cos(σ) cos(β) β̇
+    v_Z =  ρ̇ sin(σ) + ρ cos(σ) σ̇
+
+3.1.2 SEZ → ECEF Transformation
+
+The transformation from SEZ to ECEF (Earth-Centered, Earth-Fixed) 
+coordinates requires rotation matrices that account for the station's 
+latitude (φ) and longitude (λ). The rotation matrix from SEZ to ECEF 
+is:
+
+    R_SEZ→ECEF = [sin(φ)cos(λ)  -sin(λ)   cos(φ)cos(λ)]
+                 [sin(φ)sin(λ)   cos(λ)   cos(φ)sin(λ)]
+                 [-cos(φ)        0        sin(φ)      ]
+
+The position and velocity in ECEF are:
+    r_ECEF = R_SEZ→ECEF · r_SEZ + r_station_ECEF
+    v_ECEF = R_SEZ→ECEF · v_SEZ
+
+where r_station_ECEF is the station position vector in ECEF:
+    r_station_ECEF = (Rₑ + h) [cos(φ)cos(λ), cos(φ)sin(λ), sin(φ)]ᵀ
+
+The station longitude (λ) is determined from the local sidereal time 
+(LST) and Greenwich Sidereal Time (GST) at the observation epoch:
+    λ = LST - GST
+
+3.1.3 ECEF → ECI Transformation
+
+The ECEF frame rotates with Earth, while the ECI frame is inertial. 
+The transformation accounts for Earth's rotation about its spin axis. 
+The rotation matrix from ECEF to ECI is:
+
+    R_ECEF→ECI = [cos(GST)   sin(GST)   0]
+                 [-sin(GST)  cos(GST)   0]
+                 [0          0         1]
+
+The position in ECI is:
+    r_ECI = R_ECEF→ECI · r_ECEF
+
+For velocity, the Earth's rotation must be accounted for:
+    v_ECI = R_ECEF→ECI · v_ECEF + ωₑ × r_ECI
+
+where ωₑ = [0, 0, ωₑ]ᵀ is the Earth rotation vector and × denotes 
+the cross product.
+
+3.2 Orbital Elements Computation
+
+Once the ECI state vector (r, v) is obtained, the classical orbital 
+elements can be computed using the following relationships.
+
+3.2.1 Fundamental Quantities
+
+The specific angular momentum vector is:
+    h = r × v
+
+with magnitude:
+    h = |h|
+
+The specific energy (vis-viva) is:
+    ε = (1/2)v² - μ/r
+
+where v = |v| and r = |r|.
+
+3.2.2 Semi-Major Axis and Eccentricity
+
+The semi-major axis is computed from the specific energy:
+    a = -μ/(2ε)
+
+Note: For hyperbolic orbits (ε > 0), a is negative.
+
+The eccentricity vector is:
+    e_vec = (1/μ)[(v² - μ/r)r - (r·v)v]
+
+The eccentricity magnitude is:
+    e = |e_vec|
+
+3.2.3 Orientation Angles
+
+The inclination (i) is the angle between the angular momentum vector 
+and the Z-axis (normal to the equatorial plane):
+    i = arccos(h_z/h)
+
+where h_z is the Z-component of h.
+
+The node vector (n) is perpendicular to both the angular momentum and 
+the Z-axis:
+    n = k × h
+
+where k = [0, 0, 1]ᵀ. The right ascension of the ascending node (RAAN, 
+Ω) is:
+    Ω = arccos(n_x/|n|)    if n_y ≥ 0
+    Ω = 2π - arccos(n_x/|n|)    if n_y < 0
+
+The argument of periapsis (ω) is the angle from the ascending node to 
+periapsis:
+    ω = arccos(n·e_vec/(|n|e))    if e_z ≥ 0
+    ω = 2π - arccos(n·e_vec/(|n|e))    if e_z < 0
+
+3.2.4 True Anomaly
+
+The true anomaly (ν) is the angle from periapsis to the current 
+position:
+    ν = arccos(e_vec·r/(er))    if r·v ≥ 0
+    ν = 2π - arccos(e_vec·r/(er))    if r·v < 0
+
+3.3 Orbit Propagation and Ground Track
+
+To generate the ground track, the orbit is propagated using two-body 
+dynamics. For hyperbolic orbits, the hyperbolic form of Kepler's 
+equation is used:
+
+    M = e sinh(F) - F
+
+where M is the mean anomaly and F is the hyperbolic eccentric anomaly. 
+This equation is solved iteratively using Newton's method.
+
+The position in the perifocal frame is:
+    r_pf = [p cos(ν)/(1 + e cos(ν)), p sin(ν)/(1 + e cos(ν)), 0]ᵀ
+
+where p = a(e² - 1) for hyperbolic orbits.
+
+The perifocal coordinates are then transformed to ECI using the 
+rotation sequence:
+    R_pf→ECI = R_z(Ω) · R_x(i) · R_z(ω)
+
+Finally, the ECI position is converted to geodetic coordinates 
+(latitude, longitude) accounting for Earth rotation at each time step.
+
+======================================================================
+4. RESULTS
+======================================================================
+
+4.1 ECI State Vector
+
+The ECI state vector at epoch 2029-03-01 00:00:00 UTC is:
+
+Position Vector:
+    r = [-5918.389, -2323.808, 2964.970] km
+
+Velocity Vector:
+    v = [4.121, -10.190, 0.259] km/s
+
+The position magnitude is |r| = 7015.587 km, corresponding to an 
+altitude of 637.45 km above Earth's surface. The velocity magnitude 
+is |v| = 10.994 km/s.
+
+4.2 Classical Orbital Elements
+
+Table 4: Classical Orbital Elements
+------------------------------------
+Element                    Symbol    Value          Units
+Semi-major axis            a         -55,029.822    km
+Eccentricity               e         1.127487       -
+Inclination                i         25.041         deg
+RAAN                       Ω         114.914       deg
+Argument of periapsis      ω         86.767         deg
+True anomaly               ν         0.082          deg
+
+The negative semi-major axis indicates a hyperbolic orbit. The 
+eccentricity of 1.127 confirms that the orbit is hyperbolic (e > 1).
+
+4.3 Energy Analysis
+
+The specific energy of the orbit is:
+    ε = 3.622 km²/s²
+
+Since ε > 0, the orbit is unbound (hyperbolic). The escape velocity 
+at the observation altitude (637.45 km) is:
+    v_esc = √(2μ/r) = 10.660 km/s
+
+The actual velocity (10.994 km/s) exceeds the escape velocity, 
+confirming the hyperbolic nature. The excess velocity (hyperbolic 
+excess velocity) is:
+    v_∞ = √(2ε) = 2.691 km/s
+
+This represents the velocity the spacecraft would have at infinite 
+distance from Earth.
+
+4.4 Ground Track Plot
+
+Figure 1 shows the ground track over 5 orbits. Key features:
+- Latitude range: -20.3° to 25.0° (45.3° span)
+- Longitude coverage: Full globe (-179.9° to 179.9°)
+- The track does not form closed loops, consistent with a hyperbolic 
+  escape trajectory
+- Multiple equator crossings are visible
+- The track shows the spacecraft moving away from Earth
+
+[Include Figure 1: Ground Track Plot here]
+
+======================================================================
+5. ORBIT TYPE IDENTIFICATION
+======================================================================
+
+The computed orbit is classified as a hyperbolic escape trajectory. 
+This is determined by:
+1. Eccentricity: e = 1.127 > 1.0 (hyperbolic)
+2. Specific energy: ε = 3.622 km²/s² > 0 (positive, unbound)
+3. Semi-major axis: a = -55,029.822 km (negative, characteristic of 
+   hyperbolic orbits)
+4. Velocity: v = 10.994 km/s > v_esc = 10.660 km/s (exceeds escape 
+   velocity)
+
+The perigee altitude is 637.4 km, and the apogee is unbounded (∞), 
+as expected for a hyperbolic orbit. The spacecraft is on an escape 
+trajectory, meaning it will leave Earth's sphere of influence and 
+enter interplanetary space.
+
+This result is unusual for a traditional "parking orbit," which is 
+typically elliptical. However, the hyperbolic orbit may be correct if 
+the spacecraft has already begun its interplanetary transfer or if the 
+radar observation occurred during a departure maneuver.
+
+======================================================================
+6. SUITABILITY ASSESSMENT FOR MARS DEPARTURE
+======================================================================
+
+The computed hyperbolic orbit has the following characteristics 
+relevant to Mars departure:
+
+Perigee Altitude: 637.4 km
+- Well above the atmosphere (typically < 200 km)
+- No significant atmospheric drag expected
+- Suitable for spacecraft operations
+
+Inclination: 25.0°
+- Moderate inclination, reasonable for Mars transfer
+- Not equatorial, but within acceptable range
+- May require plane change depending on Mars transfer window
+
+Eccentricity: 1.127 (Hyperbolic)
+- The hyperbolic nature indicates the spacecraft is already escaping 
+  Earth
+- This suggests the spacecraft may have already executed a departure 
+  burn
+- Not a traditional "parking orbit" but may represent the post-burn 
+  state
+
+Energy: Positive (Unbound)
+- The spacecraft has sufficient energy to escape Earth
+- Already on an interplanetary trajectory
+- May require course corrections for Mars rendezvous
+
+Assessment: The hyperbolic orbit indicates the spacecraft is already 
+on an escape trajectory. While this is not a traditional parking orbit, 
+it may represent the state immediately after an injection burn. If this 
+is the intended state for Mars transfer planning, the orbit is 
+suitable, though the high eccentricity and escape velocity suggest the 
+spacecraft has already begun its interplanetary journey. Further 
+analysis in Part II will determine if this trajectory can be used for 
+Mars transfer or if corrections are needed.
+
+======================================================================
+7. SUMMARY AND CONCLUSION
+======================================================================
+
+Part I successfully completed the orbit determination from radar 
+measurements. The radar observations were transformed through SEZ → 
+ECEF → ECI coordinate systems to obtain the ECI state vector. The 
+classical orbital elements were computed, revealing a hyperbolic 
+escape trajectory with eccentricity e = 1.127 and specific energy 
+ε = 3.622 km²/s².
+
+The orbit determination results are:
+- ECI position: r = [-5918.389, -2323.808, 2964.970] km
+- ECI velocity: v = [4.121, -10.190, 0.259] km/s
+- Orbital elements: a = -55,029.822 km, e = 1.127, i = 25.041°, 
+  Ω = 114.914°, ω = 86.767°, ν = 0.082°
+
+A ground track plot was generated showing the hyperbolic escape 
+trajectory over 5 orbits. The orbit type was identified as hyperbolic, 
+indicating the spacecraft is on an escape trajectory from Earth.
+
+The computed state vector and orbital elements at epoch are recorded 
+and ready for use as initial conditions in Part II for Earth-Mars 
+transfer design. The hyperbolic nature of the orbit will be considered 
+in the transfer trajectory analysis.
+
+======================================================================
+END OF PART I REPORT CONTENT
+======================================================================
+

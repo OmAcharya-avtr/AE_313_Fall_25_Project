@@ -1,0 +1,21 @@
+======================================================================
+Part I: Orbit Determination Results
+======================================================================
+
+Epoch: 2029-03-01 00:00:00 UTC
+
+ECI State Vector:
+  Position (km): [6629.084382, -1009.304760, 120.347619]
+  Velocity (km/s): [1.195801, 7.705302, -0.304701]
+
+Classical Orbital Elements:
+  Semi-major axis (a): 6875.459291 km
+  Eccentricity (e): 0.024661
+  Inclination (i): 2.464950 deg
+  RAAN (Ω): 195.983348 deg
+  Argument of periapsis (ω): 150.174645 deg
+  True anomaly (ν): 5.164874 deg
+
+Orbit Type: Low Earth Orbit (LEO)
+Perigee Altitude: 327.767 km
+Apogee Altitude: 666.878 km

@@ -1,0 +1,103 @@
+======================================================================
+COMPARISON: Your Code vs My Code
+======================================================================
+
+PARAMETER                    YOUR CODE              MY CODE              DIFFERENCE
+----------------------------------------------------------------------
+
+POSITION (ECI, km):
+  X:                        -5959.672              -5918.389            -41.283
+  Y:                         2215.789              -2323.808            +4539.597
+  Z:                         2964.970               2964.970               0.000
+  Magnitude:                 7015.587               7015.587               0.000
+
+VELOCITY (ECI, km/s):
+  X:                         -3.746                 4.121               -7.867
+  Y:                        -10.304               -10.190               -0.114
+  Z:                          0.259                 0.259                0.000
+  Magnitude:                 10.967                10.994               -0.027
+
+ORBITAL ELEMENTS:
+  Semi-major axis (a, km):  -59988.518            -55029.822            -4958.696
+  Eccentricity (e):           1.116948              1.127487             -0.010539
+  Inclination (i, deg):     25.037                 25.041               -0.004
+  RAAN (Ω, deg):            72.923                114.914              -41.991
+  Arg. Periapsis (ω, deg):  86.622                 86.767               -0.145
+  True Anomaly (ν, deg):     0.371                  0.082               +0.289
+
+ENERGY & ESCAPE:
+  Specific Energy (km²/s²):  3.322                  3.622               -0.300
+  Escape Velocity (km/s):   10.660                10.660                0.000
+  Orbit Type:               Hyperbolic            Hyperbolic            Same
+
+PERIGEE:
+  Perigee Altitude (km):    637.373                637.446               -0.073
+
+======================================================================
+KEY DIFFERENCES:
+======================================================================
+
+1. POSITION Y-COMPONENT: Large difference (+4539.6 km)
+   - Your code: 2215.789 km
+   - My code: -2323.808 km
+   - This is the main source of other differences
+
+2. VELOCITY X-COMPONENT: Significant difference (-7.867 km/s)
+   - Your code: -3.746 km/s
+   - My code: 4.121 km/s
+   - Sign flip suggests coordinate system difference
+
+3. RAAN: Large difference (-41.991°)
+   - Your code: 72.923°
+   - My code: 114.914°
+   - Related to the Y-position difference
+
+4. SEMI-MAJOR AXIS: Different by ~5000 km
+   - Your code: -59988.5 km
+   - My code: -55029.8 km
+   - Both hyperbolic (negative), but different magnitudes
+
+5. ECCENTRICITY: Slightly different
+   - Your code: 1.1169 (less hyperbolic)
+   - My code: 1.1275 (more hyperbolic)
+
+======================================================================
+ROOT CAUSE ANALYSIS:
+======================================================================
+
+The primary difference is in the Y-component of position:
+- This comes from how the station longitude is handled
+- Your code: Uses LST (155.4°) directly as ECI longitude
+- My code: Converts LST to actual longitude (~-3.7°)
+
+The Y-position difference of ~4539 km corresponds to:
+  ΔY ≈ Re * cos(φ) * [sin(155.4°) - sin(-3.7°)]
+    ≈ 6378 * cos(19.8°) * [0.414 - (-0.064)]
+    ≈ 6378 * 0.94 * 0.478
+    ≈ 2865 km
+
+But we see 4539 km difference, suggesting additional factors:
+- Different coordinate transformation methods
+- Different handling of Earth rotation
+
+======================================================================
+CONCLUSION:
+======================================================================
+
+Both codes produce HYPERBOLIC orbits, but with different parameters.
+The main difference is in the coordinate transformation approach:
+
+YOUR CODE:
+- Simpler: Uses LST directly as ECI longitude
+- Direct ENU → ECI transformation
+- More straightforward velocity addition
+
+MY CODE:
+- More complex: Converts LST to actual longitude via GST
+- SEZ → ECEF → ECI transformation chain
+- Different coordinate system conventions
+
+The hyperbolic result suggests the radar data itself may indicate
+an escape trajectory, OR there's a systematic error in both
+approaches that needs investigation.
+
